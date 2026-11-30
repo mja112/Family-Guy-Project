@@ -1,9 +1,11 @@
 import pandas as pd
-#import csv file:
+from pathlib import Path
 
-df = pd.read_csv("Family-Guy-Project/Family Guy Dataset.csv")
-print(df.head())
+# Find the folder containing this Python script
+project_folder = Path(__file__).resolve().parent
 
+# Load the Family Guy dataset from that folder
+df = pd.read_csv(project_folder / "Family Guy Dataset.csv")
 #investigate data:
 print(df.columns)
 
