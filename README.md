@@ -103,3 +103,34 @@ The shaded area represents one standard deviation above and below
 the mean, illustrating variation in episode ratings within each season.
 
 ![IMDb ratings by season](figures/imdb_ratings_by_season.png)
+
+### Figure 2: A Crowd-Pleaser?
+
+This scatter plot explores the relationship between average US television
+viewership and average IMDb ratings across Family Guy seasons.
+
+Each dot represents one season. The color spectrum indicates season number,
+with darker colors representing later seasons. The red trend line summarizes
+the overall relationship.
+
+![Average viewership vs IMDb ratings](figures/viewership_vs_ratings.png)
+
+### Figure 3: Who Is Family Guy?
+
+This box plot compares IMDb ratings associated with the ten highest-rated
+writing credits that have at least ten rated episodes.
+
+The boxes show how episode ratings vary, while darker shades of pink
+indicate higher average IMDb ratings.
+
+![IMDb ratings by writer](figures/writer_ratings.png)
+
+### Figure 4: Cloudy With a Chance of Bad Ratings?
+
+This scatter plot investigates whether historical cloud coverage in
+Providence, Rhode Island, on episode air dates is associated with IMDb ratings.
+
+Each dot represents one episode. A red linear trend line and the Pearson
+correlation coefficient help illustrate the relationship.
+
+![Cloud coverage vs IMDb ratings](figures/cloud_cover_vs_ratings.png)
