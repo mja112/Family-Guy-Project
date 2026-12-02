@@ -84,15 +84,51 @@ print(df[["title", "air_date", "IMDb Rating", "cloud_cover_mean"]].head())
 #visualization:
 #Is family guy getting worse over time?
 import matplotlib.pyplot as plt
-average_ratings = df.groupby("Season")["IMDb Rating"].mean()
-average_ratings.plot(kind="line")
 
-plt.title("Family Guy IMDb Ratings by Season")
+# Calculate average IMDb rating and standard deviation for each season
+season_stats = (
+    df.groupby("Season")["IMDb Rating"]
+    .agg(["mean", "std"])
+    .reset_index()
+)
+
+# Check the calculations
+print(season_stats)
+
+# Create the graph
+plt.figure(figsize=(11, 6))
+
+# Draw the line showing average IMDb ratings
+plt.plot(
+    season_stats["Season"],
+    season_stats["mean"],
+    marker="o",
+    color="red",
+    label="Average IMDb rating"
+)
+
+# Add the shaded area showing standard deviation
+plt.fill_between(
+    season_stats["Season"].to_numpy(),
+    (season_stats["mean"] - season_stats["std"]).to_numpy(),
+    (season_stats["mean"] + season_stats["std"]).to_numpy(),
+    color="purple",
+    alpha=0.2,
+    label="± 1 standard deviation"
+)
+
+# Add labels
+plt.title("A Lasting Hit or Past Its Prime? Family Guy IMDb Ratings")
 plt.xlabel("Season")
-plt.ylabel("Average IMDb Rating")
-plt.xticks(average_ratings.index)
-plt.grid(True)
+plt.ylabel("IMDb Rating")
+plt.xticks(season_stats["Season"][::2])
+plt.legend()
+plt.grid(axis="y", alpha=0.3)
+
+# Display the graph
+plt.tight_layout()
 plt.show()
+
 
 #Has family guy lost viewers?
 average_viewers = df.groupby("Season")["U.S. Viewers (Millions)"].mean()

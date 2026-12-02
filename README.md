@@ -93,4 +93,13 @@ If you use or refer to this project, please acknowledge the author and provide a
 
 Suggested citation:
 
-[Jafari, M. (2026). *Who Is Family Guy? Exploring television ratings through data visualization in Python* [Python project]. GitHub. https://github.com/mja112/Family-Guy-Project
+Jafari, M. (2026). *Who Is Family Guy? Exploring television ratings through data visualization in Python* [Python project]. GitHub. https://github.com/mja112/Family-Guy-Project
+## Example Visualizations
+
+### A Lasting Hit or Past Its Prime?
+
+The figure shows average IMDb ratings across Family Guy seasons.
+The shaded area represents one standard deviation above and below
+the mean, illustrating variation in episode ratings within each season.
+
+![IMDb ratings by season](figures/imdb_ratings_by_season.png)
