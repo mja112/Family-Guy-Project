@@ -1,17 +1,27 @@
-import pandas as pd
+# Libraries used in this project
 from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+import seaborn as sns
+import numpy as np
+import requests
 
 # Find the folder containing this Python script
 project_folder = Path(__file__).resolve().parent
+# Create a folder where the figures will be saved
+figures_folder = project_folder / "figures"
+figures_folder.mkdir(exist_ok=True)
 
 # Load the Family Guy dataset from that folder
 df = pd.read_csv(project_folder / "Family Guy Dataset.csv")
 #investigate data:
 print(df.columns)
 
-#data cleaning
+
+# ==================================================
 # Data cleaning
-# Data cleaning
+# ==================================================
 def tweak_df(df):
     return (
         df
@@ -38,52 +48,10 @@ print(df[["title", "Original Air Date", "air_date"]].head())
 print("Missing dates:", df["air_date"].isna().sum())
 
 
-# Research Question 3: Cloud coverage and IMDb ratings
-import requests
-url = "https://archive-api.open-meteo.com/v1/archive"
-
-params = {
-    "latitude": 41.824,
-    "longitude": -71.412,
-    "start_date": df["air_date"].min().strftime("%Y-%m-%d"),
-"end_date": df["air_date"].max().strftime("%Y-%m-%d"),
-    "daily": "cloud_cover_mean",
-    "timezone": "America/New_York"
-}
-
-response = requests.get(url, params=params, timeout=60)
-response.raise_for_status()
-
-data = response.json()
-
-weather = pd.DataFrame({
-    "time": data["daily"]["time"],
-    "cloud_cover_mean": data["daily"]["cloud_cover_mean"]
-})
-
-print(weather.head())
-print("Number of weather days:", len(weather))
-
-# Combine Family Guy episodes with weather data
-
-# Convert weather dates to datetime
-weather["time"] = pd.to_datetime(weather["time"])
-
-# Match episodes to weather using their dates
-df = df.merge(
-    weather,
-    left_on="air_date",
-    right_on="time",
-    how="left"
-)
-
-# Check the result
-print(df[["title", "air_date", "IMDb Rating", "cloud_cover_mean"]].head())
-
-
-#visualization:
-#Is family guy getting worse over time?
-import matplotlib.pyplot as plt
+# ==================================================
+# Research Question 1: A Lasting Hit or Past Its Prime?
+# How have average IMDb ratings changed across seasons?
+# ==================================================
 
 # Calculate average IMDb rating and standard deviation for each season
 season_stats = (
@@ -127,198 +95,250 @@ plt.grid(axis="y", alpha=0.3)
 
 # Display the graph
 plt.tight_layout()
+plt.savefig(figures_folder / "imdb_ratings_by_season.png",
+            dpi=300, bbox_inches="tight")
 plt.show()
 
+# ==================================================
+# Research Question 2: A Crowd-Pleaser?
+# Relationship between average US viewership
+# and average IMDb ratings across seasons
+# ==================================================
 
-#Has family guy lost viewers?
-average_viewers = df.groupby("Season")["U.S. Viewers (Millions)"].mean()
-average_viewers.plot(kind="line", marker="o")
+# Keep episodes with both viewership and IMDb ratings
+complete_episodes = df.dropna(
+    subset=["U.S. Viewers (Millions)", "IMDb Rating"]
+)
 
-plt.title("Family Guy: Average US Viewers by Season")
-plt.xlabel("Season")
-plt.ylabel("Average Viewers (Millions)")
-plt.xticks(average_viewers.index)
-plt.grid(True)
-plt.show()
+# Calculate average viewers and IMDb ratings for each season
+season_averages = (
+    complete_episodes.groupby("Season")
+    .agg(
+        average_viewers=("U.S. Viewers (Millions)", "mean"),
+        average_imdb=("IMDb Rating", "mean")
+    )
+    .reset_index()
+)
 
-# Research Question 3: Cloud coverage, IMDb ratings and viewers
 
+# Check our new table
+print(season_averages)
+
+# Create the scatter plot
 plt.figure(figsize=(10, 6))
 
-plt.scatter(
-    df["cloud_cover_mean"],
-    df["IMDb Rating"],
-    s=df["U.S. Viewers (Millions)"] * 20,
-    color="purple",
-    alpha=0.5
+scatter = plt.scatter(
+    season_averages["average_viewers"],
+    season_averages["average_imdb"],
+    c=season_averages["Season"],
+    cmap="viridis_r",
+    s=100,
+    alpha=0.9
 )
 
-plt.title("Family Guy: Cloud Coverage, Ratings and Viewers")
-plt.xlabel("Cloud Coverage (%)")
-plt.ylabel("IMDb Rating")
+# Add a line showing the overall relationship
+x = season_averages["average_viewers"]
+y = season_averages["average_imdb"]
 
-plt.grid(True)
-plt.show()
+z = np.polyfit(x, y, 1)
+p = np.poly1d(z)
 
-# Calculate correlation between cloud cover and IMDb rating
+x_line = np.linspace(x.min(), x.max(), 100)
+plt.plot(x_line, p(x_line),
+         color="red", label="Trend line")
 
-correlation = df["cloud_cover_mean"].corr(df["IMDb Rating"])
+# Add season colorbar
+cbar = plt.colorbar(scatter)
+cbar.set_ticks(range(1, 22, 2))
+cbar.set_label("Season (darker = later seasons)")
 
-print("Correlation between cloud cover and IMDb rating:")
-print(round(correlation, 3))
-
-# Research Question 4:
-# Is there a relationship between US viewers and IMDb ratings?
-
-plt.figure(figsize=(10, 6))
-
-plt.scatter(
-    df["U.S. Viewers (Millions)"],
-    df["IMDb Rating"],
-    color="teal",
-    alpha=0.5
-)
-
-plt.title("Family Guy: US Viewers vs IMDb Ratings")
-plt.xlabel("US Viewers (Millions)")
-plt.ylabel("IMDb Rating")
-
-plt.grid(True)
-plt.show()
-
-correlation_viewers = df["U.S. Viewers (Millions)"].corr(
-    df["IMDb Rating"]
-)
-
-print("Correlation between viewers and IMDb ratings:")
-print(round(correlation_viewers, 3))
-
-#for season
-# Research Question 4b:
-# Does season help explain the relationship?
-
-plt.figure(figsize=(10, 6))
-
-plt.scatter(
-    df["U.S. Viewers (Millions)"],
-    df["IMDb Rating"],
-    c=df["Season"],
-    cmap="viridis",
-    alpha=0.7
-)
-
-plt.colorbar(label="Season")
-
-plt.title("Family Guy: Viewers and IMDb Ratings by Season")
-plt.xlabel("US Viewers (Millions)")
-plt.ylabel("IMDb Rating")
-
-plt.grid(True)
-plt.show()
-
-# Research Question 5:
-# Which writers have written the most Family Guy episodes?
-
-writer_stats = (
-    df.groupby("writer")["IMDb Rating"]
-    .agg(["count", "mean"])
-    .rename(columns={
-        "count": "episodes",
-        "mean": "average_rating"
-    })
-)
-
-# Sort writers by number of episodes
-writer_stats = writer_stats.sort_values(
-    "episodes",
-    ascending=False
-)
-
-# Show the top 10
-print(writer_stats.head(10))
-
-# Research Question 5:
-# Which writers have the highest ratings?
-
-# Select writers with at least 5 episodes
-writers_plot = writer_stats[
-    writer_stats["episodes"] >= 5
-].copy()
-
-# Sort writers by average rating
-writers_plot = writers_plot.sort_values(
-    "average_rating",
-    ascending=False
-)
-
-# Keep the top 15 writers
-writers_plot = writers_plot.head(15)
-
-# Create bubble chart
-plt.figure(figsize=(14, 7))
-
-plt.scatter(
-    writers_plot.index,
-    writers_plot["average_rating"],
-    s=writers_plot["episodes"] * 30,
-    color="purple",
-    alpha=0.6
-)
-
-plt.title("Family Guy Writers: Ratings and Episode Counts")
-plt.xlabel("Writer")
+# Titles and labels
+plt.title("A Crowd-Pleaser? Season Averages")
+plt.xlabel("Average US Viewers (Millions)")
 plt.ylabel("Average IMDb Rating")
 
-plt.xticks(rotation=75, ha="right")
-plt.grid(True, alpha=0.3)
+plt.grid(alpha=0.3)
+plt.legend()
 plt.tight_layout()
+plt.savefig(figures_folder / "viewership_vs_ratings.png",
+            dpi=300, bbox_inches="tight")
 plt.show()
 
-# Who is Family Guy?
-# Find the highest-rated writer with at least 10 episodes
 
-qualified_writers = writer_stats[
-    writer_stats["episodes"] >= 10
-]
+season_correlation = season_averages[
+    "average_viewers"
+].corr(season_averages["average_imdb"])
 
-winner = qualified_writers.sort_values(
-    "average_rating",
-    ascending=False
-).iloc[0]
+print("Correlation between season averages:",
+      round(season_correlation, 3))
 
-winner_name = qualified_writers["average_rating"].idxmax()
 
-print("Who is Family Guy?")
-print("Highest-rated writer:", winner_name)
-print("Average IMDb rating:", round(winner["average_rating"], 2))
-print("Episodes written:", int(winner["episodes"]))
-# Research Question 6:
-# Do Family Guy writers differ in their IMDb rating distributions?
 
-import seaborn as sns
+# ==================================================
+# Research Question 3: Who Is Family Guy?
+# Which writing credits have the highest IMDb ratings?
+# ==================================================
 
-# Find the 10 writers with the most rated episodes
-top_10_writers = writer_stats.head(10).index
-
-# Select episodes credited to those writers
-writer_data = df[df["writer"].isin(top_10_writers)]
-
-# Create the box plot
-plt.figure(figsize=(12, 7))
-
-sns.boxplot(
-    data=writer_data,
-    x="IMDb Rating",
-    y="writer",
-    order=top_10_writers,
-    hue="writer",
-    palette="Set2",
-    legend=False
+# 1. Calculate episode counts and average IMDb ratings
+writer_stats = (
+    df.groupby("writer")["IMDb Rating"]
+    .agg(episodes="count", average_rating="mean")
 )
 
-plt.title("Who Is Family Guy? IMDb Ratings by Writer")
-plt.xlabel("IMDb Rating")
-plt.ylabel("Writer")
+# 2. Keep writing credits with at least 10 rated episodes
+#    and select the 10 highest averages
+top_writers = (
+    writer_stats[writer_stats["episodes"] >= 10]
+    .sort_values("average_rating", ascending=False)
+    .head(10)
+)
+
+print(top_writers)
+
+# 3. Find the episodes belonging to these writing credits
+writer_episodes = df[df["writer"].isin(top_writers.index)]
+
+# 4. Create pink shades based on average IMDb ratings
+pink_cmap = sns.light_palette("deeppink", as_cmap=True)
+
+norm = mpl.colors.Normalize(
+    vmin=top_writers["average_rating"].min(),
+    vmax=top_writers["average_rating"].max()
+)
+
+writer_colors = {
+    writer: pink_cmap(norm(rating))
+    for writer, rating in top_writers["average_rating"].items()
+}
+
+# 5. Create the box plot
+fig, ax = plt.subplots(figsize=(12, 7))
+
+sns.boxplot(
+    data=writer_episodes,
+    x="IMDb Rating",
+    y="writer",
+    order=top_writers.index,
+    hue="writer",
+    palette=writer_colors,
+    legend=False,
+    ax=ax
+)
+
+# 6. Add a pink color spectrum on the right
+colorbar = fig.colorbar(
+    mpl.cm.ScalarMappable(norm=norm, cmap=pink_cmap),
+    ax=ax,
+    pad=0.02
+)
+
+colorbar.set_label("Average IMDb rating (darker = higher)")
+
+# 7. Add titles and labels
+ax.set_title("Who Is Family Guy? IMDb Ratings by Writer")
+ax.set_xlabel("Episode IMDb Rating")
+ax.set_ylabel("Writer")
+ax.grid(axis="x", alpha=0.2)
 
 plt.tight_layout()
+fig.savefig(figures_folder / "writer_ratings.png",
+            dpi=300, bbox_inches="tight")
 plt.show()
+
+
+# ==================================================
+# Research Question 4: Cloudy With a Chance of Bad Ratings?
+# Is cloud coverage associated with IMDb ratings?
+# ==================================================
+
+# 1. Retrieve historical cloud coverage from Open-Meteo
+# Providence, Rhode Island, is used as a proxy for Quahog.
+
+url = "https://archive-api.open-meteo.com/v1/archive"
+
+params = {
+    "latitude": 41.824,
+    "longitude": -71.412,
+    "start_date": df["air_date"].min().strftime("%Y-%m-%d"),
+    "end_date": df["air_date"].max().strftime("%Y-%m-%d"),
+    "daily": "cloud_cover_mean",
+    "timezone": "America/New_York"
+}
+
+response = requests.get(url, params=params, timeout=60)
+response.raise_for_status()
+data = response.json()
+
+# 2. Convert the weather data into a Pandas DataFrame
+weather = pd.DataFrame({
+    "time": data["daily"]["time"],
+    "cloud_cover_mean": data["daily"]["cloud_cover_mean"]
+})
+
+weather["time"] = pd.to_datetime(weather["time"])
+
+# 3. Match weather data to episodes using their air dates
+df = df.merge(
+    weather,
+    left_on="air_date",
+    right_on="time",
+    how="left"
+)
+
+# 4. Keep episodes with both IMDb ratings and weather data
+weather_data = df.dropna(
+    subset=["cloud_cover_mean", "IMDb Rating"]
+).copy()
+
+# 5. Calculate the Pearson correlation
+weather_correlation = weather_data["cloud_cover_mean"].corr(
+    weather_data["IMDb Rating"]
+)
+
+print("Cloud coverage vs IMDb rating:")
+print("Pearson r =", round(weather_correlation, 3))
+print("Episodes analyzed:", len(weather_data))
+
+# 6. Create a scatter plot with a linear trend line
+fig, ax = plt.subplots(figsize=(10, 6))
+
+sns.regplot(
+    data=weather_data,
+    x="cloud_cover_mean",
+    y="IMDb Rating",
+    scatter_kws={
+        "color": "purple",
+        "alpha": 0.35,
+        "s": 30
+    },
+    line_kws={
+        "color": "red",
+        "linewidth": 2
+    },
+    ci=None,
+    ax=ax
+)
+
+# 7. Add the correlation coefficient to the graph
+ax.text(
+    0.03, 0.95,
+    f"Pearson r = {weather_correlation:.2f}",
+    transform=ax.transAxes,
+    fontsize=11,
+    va="top",
+    bbox=dict(facecolor="white", alpha=0.8, edgecolor="none")
+)
+
+# 8. Add title, labels, and grid
+ax.set_title("Cloudy With a Chance of Bad Ratings?")
+ax.set_xlabel("Cloud Coverage (%)")
+ax.set_ylabel("IMDb Rating")
+ax.set_xlim(0, 100)
+ax.grid(alpha=0.2)
+
+plt.tight_layout()
+fig.savefig(figures_folder / "cloud_cover_vs_ratings.png",
+            dpi=300, bbox_inches="tight")
+plt.show()
+
+
