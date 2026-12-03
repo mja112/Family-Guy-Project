@@ -1,3 +1,21 @@
+# ==================================================
+# Who Is Family Guy?
+# Exploring IMDb Ratings, Viewership, Writers, and Weather
+#
+# Author: Mahdis Jafari
+# Institution: UiT The Arctic University of Norway
+# Course: HEL-8048 - Data Visualization in Python
+# Year: 2026
+#
+# Description:
+# This project uses Python to investigate IMDb ratings,
+# television viewership, writing credits, and historical
+# weather data for the animated series Family Guy.
+#
+# Repository:
+# https://github.com/mja112/Family-Guy-Project
+# ==================================================
+
 # Libraries used in this project
 from pathlib import Path
 import pandas as pd
@@ -23,6 +41,10 @@ print(df.columns)
 # Data cleaning
 # ==================================================
 def tweak_df(df):
+    """
+    Clean the Family Guy dataset by renaming columns
+    and converting episode air dates into datetime values.
+    """
     return (
         df
         .rename(columns={
@@ -171,7 +193,6 @@ season_correlation = season_averages[
 
 print("Correlation between season averages:",
       round(season_correlation, 3))
-
 
 
 # ==================================================

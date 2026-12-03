@@ -77,10 +77,26 @@ See the [LICENSE](LICENSE) file for details.
 The Family Guy dataset and any third-party materials remain subject to their original licenses and terms of use.
 ## Author
 
-This project was developed by [Your Name], a PhD student at UiT The Arctic University of Norway, as part of a course in data visualization using Python.
+This project was developed by Mahdis Jafari, a PhD student at UiT The Arctic University of Norway, as part of a course in data visualization using Python.
 
 GitHub: [mja112](https://github.com/mja112)
 
+
+### AI Assistance
+
+OpenAI's ChatGPT (2026) was used as a learning and development aid throughout this project.
+
+AI assistance included:
+
+- Explaining Python programming concepts and libraries.
+- Providing examples of Python code and helping troubleshoot errors.
+- Suggesting and comparing different data visualization techniques.
+- Assisting with code organization and documentation.
+- Supporting the interpretation and presentation of results.
+
+The research questions, selection of final visualizations, and interpretation of findings were done by the author. The author reviewed, adapted, and tested the code and takes responsibility for the final project.
+
+**AI tool:** [ChatGPT by OpenAI](https://chatgpt.com/)
 ## Contributing
 
 Suggestions and improvements are welcome.
